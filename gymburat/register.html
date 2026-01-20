@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - RC Fitness GYM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts for a bold, gym-themed font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Background Image with Dark Overlay: Matches homepage for a consistent gym theme. */
+        body {
+            background-image: url('download (5).jpg'); /* Your gym background image */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Roboto', sans-serif; /* Bold font for formality */
+            color: #ffffff; /* White text for readability */
+            margin: 0;
+        }
+        
+        /* Dark Overlay for Formality: Semi-transparent black for a professional gym look. */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Dark overlay */
+            z-index: -1;
+        }
+        
+        /* Navbar Styling: Dark theme with red accents for gym energy. */
+        .navbar {
+            background-color: #000000 !important; /* Black background */
+            border-bottom: 3px solid #ff0000; /* Red accent border */
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important; /* White text */
+            font-weight: 700; /* Bold */
+        }
+        .nav-link:hover {
+            color: #ff0000 !important; /* Red hover */
+        }
+        
+        /* Main Container Styling: Dark gray for formality, with red border for gym theme. */
+        .container {
+            background-color: rgba(50, 50, 50, 0.9); /* Dark gray, semi-transparent */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Strong shadow */
+            border: 2px solid #ff0000; /* Red border */
+        }
+        
+        /* Heading Styling: Bold and red for gym vibe. */
+        h1 {
+            color: #ff0000; /* Red for energy */
+            font-weight: 700;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Form Labels and Inputs: Dark styling for consistency. */
+        .form-label {
+            color: #ffffff; /* White labels */
+            font-weight: 700;
+        }
+        .form-control, .form-select {
+            background-color: #333333; /* Dark gray input background */
+            border: 1px solid #ff0000; /* Red border */
+            color: #ffffff; /* White text */
+            border-radius: 8px;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #444444; /* Slightly lighter on focus */
+            border-color: #ff0000;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.5); /* Red glow */
+        }
+        
+        /* Button Styling: Black with red hover for gym theme. */
+        .btn-primary, .btn-secondary {
+            background-color: #000000; /* Black */
+            border-color: #ff0000; /* Red border */
+            color: #ffffff; /* White text */
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        .btn-primary:hover, .btn-secondary:hover {
+            background-color: #ff0000; /* Red hover */
+            border-color: #ff0000;
+            color: #000000; /* Black text on red */
+            transform: translateY(-2px); /* Lift effect */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Alerts: Dark theme for consistency. */
+        .alert {
+            background-color: rgba(0, 0, 0, 0.8) !important;
+            color: #ffffff !important;
+            border: 1px solid #ff0000 !important;
+        }
+        
+        /* Modal Styling: Dark theme for the expiry modal. */
+        .modal-content {
+            background-color: rgba(50, 50, 50, 0.95); /* Dark gray */
+            color: #ffffff;
+            border: 2px solid #ff0000;
+        }
+        .modal-header, .modal-footer {
+            border-color: #ff0000;
+        }
+        .btn-close {
+            filter: invert(1); /* White close button */
+        }
+        
+        /* Links: White with red hover. */
+        a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+        a:hover {
+            color: #ff0000;
+        }
+        
+        /* Small Text: Muted white for hints. */
+        .form-text {
+            color: #cccccc;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">RC Fitness GYM</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="login.html">Login</a>
+                <a class="nav-link" href="register.html">Register</a>
+                <a class="nav-link" href="dashboard.html" id="dashboard-link" style="display: none;">Dashboard</a>
+                <a class="nav-link" href="#" id="logout-link" style="display: none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <h1>Register</h1>
+        <form id="register-form">
+            <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" required>
+            </div>
+            <div class="mb-3">
+                <label for="age" class="form-label">Age</label>
+                <input type="number" class="form-control" id="age" min="18" required>
+                <small class="form-text text-muted">Must be 18 or older.</small>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+            <div class="mb-3">
+                <label for="membership-type" class="form-label">Membership Type</label>
+                <select class="form-select" id="membership-type" required>
+                    <option value="Member">Member (Full Membership)</option>
+                    <option value="Per Session">Per Session (Pay per Visit)</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <button type="button" class="btn btn-secondary" id="set-expiry-btn">Set Membership Expiry</button>
+                <small class="form-text text-muted">Click to set expiry date (required for full members).</small>
+            </div>
+            <input type="hidden" id="membership-expiry" value="">
+            <button type="submit" class="btn btn-primary">Register</button>
+        </form>
+        
+        <div id="rfid-display" class="mt-3 alert alert-success" style="display: none;">
+            <h5>Registration Successful!</h5>
+            <p>Your RFID Code: <strong id="rfid-code"></strong></p>
+            <img id="rfid-qr" src="" alt="QR Code" style="max-width: 150px; display: none;">
+            <p>Use this code for check-ins. Save it or print it!</p>
+            <button id="proceed-btn" class="btn btn-primary mt-3">Proceed to Login</button>
+        </div>
+        <div id="error-message" class="mt-3 alert alert-danger" style="display: none;"></div>
+    </div>
+
+    <!-- Modal for Setting Expiry Date -->
+    <div class="modal fade" id="expiryModal" tabindex="-1" aria-labelledby="expiryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="expiryModalLabel">Set Membership Expiry Date</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+            <div class="modal-body">
+                <label for="modal-expiry-date" class="form-label">Select Expiry Date</label>
+                <input type="date" class="form-control" id="modal-expiry-date">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-expiry-btn">Save Date</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Show/hide links based on login status
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (currentUser) {
+            document.getElementById('dashboard-link').style.display = 'inline';
+            document.getElementById('logout-link').style.display = 'inline';
+        }
+        document.getElementById('logout-link').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        });
+
+        // Show/hide expiry button based on membership type
+        document.getElementById('membership-type').addEventListener('change', function() {
+            const type = this.value;
+            const expiryBtn = document.getElementById('set-expiry-btn');
+            if (type === 'Member') {
+                expiryBtn.style.display = 'inline-block';
+            } else {
+                expiryBtn.style.display = 'none';
+                document.getElementById('membership-expiry').value = '';  // Clear if switching
+            }
+        });
+
+        // Button to open expiry modal (only if visible)
+        document.getElementById('set-expiry-btn').addEventListener('click', () => {
+            const modal = new bootstrap.Modal(document.getElementById('expiryModal'));
+            modal.show();
+        });
+
+        // Save expiry date from modal
+        document.getElementById('save-expiry-btn').addEventListener('click', () => {
+            const selectedDate = document.getElementById('modal-expiry-date').value;
+            if (selectedDate) {
+                document.getElementById('membership-expiry').value = selectedDate;
+                alert('Expiry date set to: ' + selectedDate);
+                bootstrap.Modal.getInstance(document.getElementById('expiryModal')).hide();
+            } else {
+                alert('Please select a date.');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const age = parseInt(document.getElementById('age').value);
+            const password = document.getElementById('password').value.trim();
+            const membershipType = document.getElementById('membership-type').value;
+            const membershipExpiry = document.getElementById('membership-expiry').value;
+            
+            if (!name || isNaN(age) || age < 18 || !password || !membershipType) {
+                showError('All fields are required. Age must be 18 or older.');
+                return;
+            }
+            
+            if (membershipType === 'Member' && !membershipExpiry) {
+                showError('Membership expiry date is required for full members. Click "Set Membership Expiry" to set it.');
+                return;
+            }
+            
+            // Check if user already exists (by name, since no email)
+            const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            const existingUser = users.find(user => user.name === name);
+            if (existingUser) {
+                showError('User with this name already exists.');
+                return;
+            }
+            
+            // Generate unique RFID code
+            const rfidCode = generateRFID();
+            
+            // Create new user object (no payment data)
+            const newUser = {
+                name: name,
+                age: age,
+                password: password,
+                rfid: rfidCode,
+                status: 'Active',
+                membershipType: membershipType,
+                membershipExpiry: membershipExpiry || null,
+                membershipPaid: false  // Default to unpaid
+            };
+            
+            // Save to localStorage
+            users.push(newUser);
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+            
+            // Display RFID code and QR
+            document.getElementById('rfid-code').textContent = rfidCode;
+            document.getElementById('rfid-display').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+            
+            // UPDATED: Generate QR code with name and RFID as JSON (connects member info)
+            const qrData = JSON.stringify({ name: name, rfid: rfidCode });
+            const qrImg = document.getElementById('rfid-qr');
+            const apiUrl = `https://api.qrcode-monkey.com/qr/custom?data=${encodeURIComponent(qrData)}&size=150&format=png&config=%7B%22body%22%3A%22square%22%2C%22eyeBall%22%3A%22ball0%22%7D`;
+            qrImg.src = apiUrl;
+            qrImg.style.display = 'block';
+            
+            // Button to proceed manually
+            document.getElementById('proceed-btn').addEventListener('click', () => {
+                window.location.href = 'login.html';
+            });
+        });
+        
+        function generateRFID() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let rfid = '';
+            for (let i = 0; i < 8; i++) {
+                rfid += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return rfid;
+        }
+        
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('rfid-display').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

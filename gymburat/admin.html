@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Portal - RC Fitness GYM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-image: url('download (5).jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Roboto', sans-serif;
+            color: #ffffff;
+            margin: 0;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0,0,0,.6);
+            z-index: -1;
+        }
+        .navbar {
+            background-color: #000 !important;
+            border-bottom: 3px solid red;
+        }
+        .navbar-brand,.nav-link { color:#fff!important;font-weight:700 }
+        .nav-link:hover { color:red!important }
+        .container {
+            background: rgba(50,50,50,.9);
+            padding:30px;
+            border-radius:15px;
+            border:2px solid red;
+        }
+        h1,h2 { color:red }
+        .form-control,.form-select {
+            background:#333;border:1px solid red;color:#fff
+        }
+        .btn { background:#000;border:1px solid red;color:#fff }
+        .btn:hover { background:red;color:#000 }
+        .table { color:#fff }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <span class="navbar-brand">Admin Portal - RC Fitness GYM</span>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="dashboard.html">Back to Dashboard</a>
+            <a class="nav-link" href="#" id="logout">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h1>Admin Portal</h1>
+
+    <h2 class="mt-4">Add New Member</h2>
+    <form id="add-user-form" class="row g-3">
+        <div class="col-md-3"><input id="new-name" class="form-control" placeholder="Name" required></div>
+        <div class="col-md-3"><input id="new-password" type="password" class="form-control" placeholder="Password" required></div>
+        <div class="col-md-3"><input id="new-rfid" class="form-control" placeholder="RFID (auto)"></div>
+        <div class="col-md-3">
+            <select id="new-membership-type" class="form-select">
+                <option>Member</option>
+                <option>Per Session</option>
+            </select>
+        </div>
+        <div class="col-md-3"><input id="new-membership-expiry" type="datetime-local" class="form-control" required></div>
+        <div class="col-12"><button class="btn btn-success">Add Member</button></div>
+    </form>
+
+    <h2 class="mt-5">All Registered Members</h2>
+    <div id="members-table-container"></div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editModal">
+<div class="modal-dialog">
+<div class="modal-content p-3">
+    <input type="hidden" id="edit-index">
+    <input id="edit-name" class="form-control mb-2">
+    <input id="edit-password" class="form-control mb-2">
+    <input id="edit-rfid" class="form-control mb-2">
+    <select id="edit-status" class="form-select mb-2">
+        <option>Active</option>
+        <option>Inactive</option>
+    </select>
+    <input id="edit-membership-expiry" type="datetime-local" class="form-control mb-2">
+    <button class="btn btn-primary" id="save-edit-btn">Save</button>
+</div>
+</div>
+</div>
+
+<!-- QR CODE MODAL -->
+<div class="modal fade" id="qrModal">
+<div class="modal-dialog">
+<div class="modal-content p-3">
+    <h5 id="qr-title">QR Code</h5>
+    <div id="qrcode"></div>
+    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+<script>
+/* ================= STORAGE ================= */
+function getUsers(){
+    return JSON.parse(localStorage.getItem("registeredUsers")) || [];
+}
+function saveUsers(users){
+    localStorage.setItem("registeredUsers", JSON.stringify(users));
+}
+
+/* ================= SECURITY ================= */
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(!currentUser || currentUser.name !== "admin"){
+    alert("Admin only");
+    location.href="login.html";
+}
+document.getElementById("logout").onclick=()=>{
+    localStorage.removeItem("currentUser");
+    location.href="login.html";
+};
+
+/* ================= HELPERS ================= */
+function generateRFID(){
+    return Math.random().toString(36).substring(2,10).toUpperCase();
+}
+
+/* ================= AUTOMATION ================= */
+function checkInactiveUsers(){
+    const users = getUsers();
+    const now = new Date();
+    users.forEach(u => {
+        if (u.lastCheckIn) {
+            const lastCheckIn = new Date(u.lastCheckIn);
+            const daysSince = (now - lastCheckIn) / (1000 * 60 * 60 * 24);
+            if (daysSince > 5 && u.status === "Active") {
+                u.status = "Inactive";
+            }
+        }
+        // Also check for expired memberships
+        if (u.membershipExpiry && new Date(u.membershipExpiry) < now && u.status === "Active") {
+            u.status = "Inactive";
+        }
+        // Check for upcoming expiration (within 5 days) and notify
+        if (u.membershipExpiry && u.status === "Active") {
+            const expiryDate = new Date(u.membershipExpiry);
+            const daysUntilExpiry = (expiryDate - now) / (1000 * 60 * 60 * 24);
+            if (daysUntilExpiry <= 5 && daysUntilExpiry > 0) {
+                console.log(`Notification: ${u.name}'s membership is expiring in ${Math.ceil(daysUntilExpiry)} days.`);
+                // In a real app, this could send an email or SMS. For now, logging to console.
+                // You could also show an alert: alert(`Notify ${u.name}: Membership expiring soon!`);
+            }
+        }
+    });
+    saveUsers(users);
+}
+
+/* ================= GET ELEMENTS (FIXED) ================= */
+const newName = document.getElementById("new-name");
+const newPassword = document.getElementById("new-password");
+const newRfid = document.getElementById("new-rfid");
+const newMembershipType = document.getElementById("new-membership-type");
+const newMembershipExpiry = document.getElementById("new-membership-expiry");
+
+const editIndex = document.getElementById("edit-index");
+const editName = document.getElementById("edit-name");
+const editPassword = document.getElementById("edit-password");
+const editRfid = document.getElementById("edit-rfid");
+const editStatus = document.getElementById("edit-status");
+const editMembershipExpiry = document.getElementById("edit-membership-expiry");
+const saveEditBtn = document.getElementById("save-edit-btn");
+const editModal = document.getElementById("editModal");
+
+/* ================= MEMBERSHIP TYPE CHANGE HANDLER ================= */
+newMembershipType.addEventListener("change", function() {
+    if (this.value === "Per Session") {
+        newMembershipExpiry.disabled = true;
+        newMembershipExpiry.value = "";
+        newMembershipExpiry.required = false;
+    } else {
+        newMembershipExpiry.disabled = false;
+        newMembershipExpiry.required = true;
+    }
+});
+
+/* ================= DISPLAY ================= */
+function displayMembers(){
+    checkInactiveUsers(); // Check for inactive users before displaying
+    const users = getUsers();
+    let html = `<table class="table table-striped">
+    <tr><th>Name</th><th>RFID</th><th>Status</th><th>Expiry</th><th>Last Check-In</th><th>Actions</th></tr>`;
+    users.forEach((u,i)=>{
+        const expiryDisplay = u.membershipType === "Per Session" ? "N/A" : (u.membershipExpiry ? new Date(u.membershipExpiry).toLocaleString() : "N/A");
+        const lastCheckInDisplay = u.lastCheckIn ? new Date(u.lastCheckIn).toLocaleDateString() : "Never";
+        html+=`<tr>
+        <td>${u.name}</td>
+        <td>${u.rfid}</td>
+        <td>${u.status}</td>
+        <td>${expiryDisplay}</td>
+        <td>${lastCheckInDisplay}</td>
+        <td>
+            <button class="btn btn-info btn-sm" onclick="showQR(${i})">Show QR</button>
+            <button class="btn btn-warning btn-sm" onclick="editUser(${i})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteUser(${i})">Delete</button>
+        </td>
+        </tr>`;
+    });
+    html+=`</table>`;
+    document.getElementById("members-table-container").innerHTML = html;
+}
+
+/* ================= ADD ================= */
+document.getElementById("add-user-form").onsubmit = e=>{
+    e.preventDefault();
+    if (!newName.value || !newPassword.value || (newMembershipType.value !== "Per Session" && !newMembershipExpiry.value)) {
+        alert("Please fill in all required fields.");
+        return;
+    }
+    const users = getUsers();
+    users.push({
+        name: newName.value,
+        password: newPassword.value,
+        rfid: newRfid.value || generateRFID(),
+        status: "Active",
+        membershipType: newMembershipType.value,
+        membershipExpiry: newMembershipType.value === "Per Session" ? null : newMembershipExpiry.value,
+        lastCheckIn: new Date().toISOString().split('T')[0] // Set initial lastCheckIn to today
+    });
+    saveUsers(users);
+    displayMembers();
+    e.target.reset();
+    // Reset the disabled state after reset
+    newMembershipExpiry.disabled = false;
+    newMembershipExpiry.required = true;
+    alert("Member added successfully!");
+};
+
+/* ================= EDIT ================= */
+function editUser(i){
+    const u = getUsers()[i];
+    editIndex.value = i;
+    editName.value = u.name;
+    editPassword.value = u.password;
+    editRfid.value = u.rfid;
+    editStatus.value = u.status;
+    editMembershipExpiry.value = u.membershipExpiry || "";
+    new bootstrap.Modal(editModal).show();
+}
+saveEditBtn.onclick = ()=>{
+    if (!editName.value || !editPassword.value || !editMembershipExpiry.value) {
+        alert("Please fill in all required fields (Name, Password, Expiry).");
+        return;
+    }
+    const users = getUsers();
+    const i = editIndex.value;
+    users[i] = {
+        ...users[i],
+        name: editName.value,
+        password: editPassword.value,
+        rfid: editRfid.value,
+        status: editStatus.value,
+        membershipExpiry: editMembershipExpiry.value
+    };
+    saveUsers(users);
+    displayMembers();
+    bootstrap.Modal.getInstance(editModal).hide();
+    alert("Member updated successfully!");
+};
+
+/* ================= DELETE ================= */
+function deleteUser(i){
+    const users = getUsers();
+    if(confirm("Delete this member? This cannot be undone.")){
+        users.splice(i,1);
+        saveUsers(users);
+        displayMembers();
+        alert("Member deleted successfully!");
+    }
+}
+
+/* ================= SHOW QR ================= */
+function showQR(i){
+    const users = getUsers();
+    const u = users[i];
+    document.getElementById('qr-title').textContent = `QR Code for ${u.name}`;
+    const qrcodeDiv = document.getElementById('qrcode');
+    qrcodeDiv.innerHTML = ''; // Clear previous QR code
+    // Encode a URL for check-in, assuming a check-in page exists
+    const checkInUrl = `https://rcfitnessgym.com/checkin?rfid=${encodeURIComponent(u.rfid)}`;
+    new QRCode(qrcodeDiv, {
+        text: checkInUrl,
+        width: 128,
+        height: 128
+    });
+    new bootstrap.Modal(document.getElementById('qrModal')).show();
+}
+
+displayMembers();
+</script>
+</body>
+</html>

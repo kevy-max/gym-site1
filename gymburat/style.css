@@ -1,0 +1,6 @@
+body {
+    background-image: url(''); /* Path to your image */
+    background-size: cover; /* Makes the image cover the whole screen */
+    background-repeat: no-repeat; /* Prevents tiling */
+    background-attachment: fixed; /* Keeps it fixed when scrolling */
+}

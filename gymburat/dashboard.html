@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - RC Fitness GYM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- QR Scanner Library -->
+    <script src="https://unpkg.com/qr-scanner@1.4.2/qr-scanner.umd.min.js"></script>
+    <!-- Google Fonts for a bold, gym-themed font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Background Image with Dark Overlay: Matches other pages for a consistent gym theme. */
+        body {
+            background-image: url('download (5).jpg'); /* Your gym background image */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Roboto', sans-serif; /* Bold font for formality */
+            color: #ffffff; /* White text for readability */
+            margin: 0;
+        }
+        
+        /* Dark Overlay for Formality: Semi-transparent black for a professional gym look. */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Dark overlay */
+            z-index: -1;
+        }
+        
+        /* Navbar Styling: Dark theme with red accents for gym energy. */
+        .navbar {
+            background-color: #000000 !important; /* Black background */
+            border-bottom: 3px solid #ff0000; /* Red accent border */
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important; /* White text */
+            font-weight: 700; /* Bold */
+        }
+        .nav-link:hover {
+            color: #ff0000 !important; /* Red hover */
+        }
+        
+        /* Main Container Styling: Dark gray for formality, with red border for gym theme. */
+        .container {
+            background-color: rgba(50, 50, 50, 0.9); /* Dark gray, semi-transparent */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); /* Strong shadow */
+            border: 2px solid #ff0000; /* Red border */
+        }
+        
+        /* Heading Styling: Bold and red for gym vibe. */
+        h1, h2, h5 {
+            color: #ff0000; /* Red for energy */
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Form Labels and Inputs: Dark styling for consistency. */
+        .form-label {
+            color: #ffffff; /* White labels */
+            font-weight: 700;
+        }
+        .form-control {
+            background-color: #333333; /* Dark gray input background */
+            border: 1px solid #ff0000; /* Red border */
+            color: #ffffff; /* White text */
+            border-radius: 8px;
+        }
+        .form-control:focus {
+            background-color: #444444; /* Slightly lighter on focus */
+            border-color: #ff0000;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.5); /* Red glow */
+        }
+        
+        /* Button Styling: Black with red hover for gym theme. */
+        .btn-primary, .btn-secondary, .btn-danger {
+            background-color: #000000; /* Black */
+            border-color: #ff0000; /* Red border */
+            color: #ffffff; /* White text */
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        .btn-primary:hover, .btn-secondary:hover, .btn-danger:hover {
+            background-color: #ff0000; /* Red hover */
+            border-color: #ff0000;
+            color: #000000; /* Black text on red */
+            transform: translateY(-2px); /* Lift effect */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Table Styling: Dark theme for tables. */
+        .table {
+            background-color: rgba(0, 0, 0, 0.8); /* Dark background */
+            color: #ffffff; /* White text */
+            border: 1px solid #ff0000;
+        }
+        .table th {
+            background-color: #333333; /* Dark header */
+            border-color: #ff0000;
+        }
+        .table td {
+            border-color: #ff0000;
+        }
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(255, 255, 255, 0.1); /* Subtle stripe */
+        }
+        
+        /* Alerts: Dark theme for consistency. */
+        .alert {
+            background-color: rgba(0, 0, 0, 0.8) !important;
+            color: #ffffff !important;
+            border: 1px solid #ff0000 !important;
+        }
+        
+        /* Video Styling: Red border for gym focus. */
+        #qr-video {
+            border: 3px solid #ff0000; /* Red border */
+            border-radius: 10px;
+        }
+        
+        /* Links: White with red hover. */
+        a {
+            color: #ffffff;
+            text-decoration: none;
+        }
+        a:hover {
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="#">RC Fitness GYM</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="#" id="logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container mt-5">
+        <h1>Welcome to Your Dashboard!</h1>
+        <p>You are logged in. This is where you can add more features later, like user profiles or settings.</p>
+        <button class="btn btn-secondary" onclick="alert('Feature coming soon!')">View Profile</button>
+        
+        <!-- Section: Member Check-In/Out -->
+        <div class="mt-5">
+            <h2>Member Check-In/Out</h2>
+            <p>Use RFID or QR code scanning for in/out entries.</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>RFID Entry</h5>
+                    <input type="text" id="rfid-input" class="form-control" placeholder="Enter RFID code">
+                    <button class="btn btn-primary mt-2" onclick="checkInOutMember('rfid')">Check In/Out via RFID</button>
+                </div>
+                <div class="col-md-6">
+                    <h5>QR Code Scan (Auto-Started)</h5>
+                    <video id="qr-video" style="width: 100%; max-width: 300px;"></video>
+                    <button class="btn btn-danger mt-2" id="stop-qr-btn">Stop Scan</button>
+                </div>
+            </div>
+            <div id="checkin-message" class="mt-3"></div>
+        </div>
+        
+        <!-- Section: Logged-In Members -->
+        <div class="mt-5">
+            <h2>Logged-In Members</h2>
+            <p>Here is a list of currently logged-in members (based on registered users).</p>
+            <div id="members-list">
+                <!-- Table will be populated here -->
+            </div>
+            <div id="no-members" class="alert alert-info" style="display: none;">
+                No members logged in yet. Register some users first!
+            </div>
+        </div>
+        
+        <!-- Section: Today's Check-Ins -->
+        <div class="mt-5">
+            <h2>Today's Check-Ins</h2>
+            <p>Users who checked in today (based on last check-in time).</p>
+            <div id="todays-checkins-container">
+                <!-- Table will be populated here -->
+            </div>
+            <div id="no-todays-checkins" class="alert alert-info" style="display: none;">
+                No check-ins recorded for today yet.
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check if user is admin and show admin link (removed, so no admin link)
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (currentUser && currentUser.name === 'admin') {
+            // Admin link removed, so no admin link shown
+            console.log('Admin user logged in, but no admin link shown');
+        } else {
+            console.log('Non-admin user:', currentUser);
+        }
+
+        // Simple logout: Go back to login
+        document.getElementById('logout').addEventListener('click', function() {
+            localStorage.removeItem('currentUser'); // Clear current user
+            window.location.href = 'login.html';
+        });
+
+        let qrScanner;
+
+        // Helper function to format date as YYYY-MM-DD HH:MM:SS
+        function formatDate(date) {
+            return date.getFullYear() + '-' + 
+                   String(date.getMonth() + 1).padStart(2, '0') + '-' + 
+                   String(date.getDate()).padStart(2, '0') + ' ' + 
+                   String(date.getHours()).padStart(2, '0') + ':' + 
+                   String(date.getMinutes()).padStart(2, '0') + ':' + 
+                   String(date.getSeconds()).padStart(2, '0');
+        }
+
+        // Function to display logged-in members from localStorage
+        function displayMembers() {
+            const membersList = document.getElementById('members-list');
+            const noMembersMsg = document.getElementById('no-members');
+            membersList.innerHTML = ''; // Clear previous list
+            
+            // Retrieve registered users from localStorage
+            const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            
+            if (users.length === 0) {
+                noMembersMsg.style.display = 'block';
+                return;
+            }
+            
+            noMembersMsg.style.display = 'none';
+            
+            // Display as a table
+            let tableHTML = `
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>RFID</th>
+                            <th>Membership Status</th>
+                            <th>Status (Active/Inactive)</th>
+                            <th>Time In</th>
+                            <th>Timeout</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            users.forEach((user, index) => {
+                const membershipStatus = user.membershipType || 'Member';
+                const status = user.status || 'Inactive';
+                const timeIn = user.lastCheckIn ? formatDate(new Date(user.lastCheckIn)) : 'Never';
+                const timeout = user.lastCheckOut ? formatDate(new Date(user.lastCheckOut)) : 'Never';
+                tableHTML += `
+                    <tr>
+                        <td>${user.name || 'Unknown'}</td>
+                        <td>${user.rfid || 'N/A'}</td>
+                        <td>${membershipStatus}</td>
+                        <td>${status}</td>
+                        <td>${timeIn}</td>
+                        <td>${timeout}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            membersList.innerHTML = tableHTML;
+        }
+
+        // Function to display today's check-ins (UPDATED: Added Membership/Payment column)
+        function displayTodaysCheckIns() {
+            const todaysContainer = document.getElementById('todays-checkins-container');
+            const noTodaysMsg = document.getElementById('no-todays-checkins');
+            todaysContainer.innerHTML = ''; // Clear previous
+            
+            const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+            
+            // Filter users who checked in today (lastCheckIn starts with today's date)
+            const todaysUsers = users.filter(user => user.lastCheckIn && user.lastCheckIn.startsWith(today));
+            
+            if (todaysUsers.length === 0) {
+                noTodaysMsg.style.display = 'block';
+                return;
+            }
+            
+            noTodaysMsg.style.display = 'none';
+            
+            let tableHTML = `
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Check-In Time</th>
+                            <th>Status</th>
+                            <th>Membership/Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            todaysUsers.forEach(user => {
+                const checkInTime = formatDate(new Date(user.lastCheckIn));
+                const status = user.status || 'Out';
+                const membershipType = user.membershipType || 'Member';
+                const membershipPayment = membershipType === 'Member' ? 'Member' : 'Paid 30 pesos';
+                tableHTML += `
+                    <tr>
+                        <td>${user.name || 'Unknown'}</td>
+                        <td>${checkInTime}</td>
+                        <td>${status}</td>
+                        <td>${membershipPayment}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody></table>';
+            todaysContainer.innerHTML = tableHTML;
+        }
+
+        // Function to check in/out a member
+        function checkInOutMember(method, identifier = null) {
+            const messageDiv = document.getElementById('checkin-message');
+            const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+            
+            if (method === 'rfid') {
+                identifier = document.getElementById('rfid-input').value.trim();
+                if (!identifier) {
+                    messageDiv.innerHTML = '<div class="alert alert-warning">Please enter an RFID code.</div>';
+                    return;
+                }
+            }
+            
+            // Find user by identifier
+            let userIndex;
+            if (method === 'rfid' || method === 'qr') {
+                userIndex = users.findIndex(user => user.rfid === identifier);
+            }
+            
+            if (userIndex !== -1) {
+                const user = users[userIndex];
+                const now = new Date().toISOString();
+                
+                if (user.status === 'In') {
+                    // Check out
+                    user.status = 'Out';
+                    user.lastCheckOut = now;
+                    messageDiv.innerHTML = '<div class="alert alert-info">Check-out successful for ' + user.name + ' (RFID: ' + user.rfid + ') at ' + formatDate(new Date(now)) + '!</div>';
+                } else {
+                    // Check in
+                    user.status = 'In';
+                    user.lastCheckIn = now;
+                    messageDiv.innerHTML = '<div class="alert alert-success">Check-in successful for ' + user.name + ' (RFID: ' + user.rfid + ') at ' + formatDate(new Date(now)) + '!</div>';
+                }
+                
+                localStorage.setItem('registeredUsers', JSON.stringify(users));
+                displayMembers(); // Refresh main list
+                displayTodaysCheckIns(); // Refresh today's check-ins
+            } else {
+                messageDiv.innerHTML = '<div class="alert alert-danger">Member not found. Please register first.</div>';
+            }
+            
+            // Clear RFID input
+            if (method === 'rfid') document.getElementById('rfid-input').value = '';
+        }
+
+        // Auto-start QR scanner on page load
+        window.onload = function() {
+            displayMembers();
+            displayTodaysCheckIns();  // Display today's check-ins on load
+            startQRScan();
+            // Auto-refresh the tables every 5 seconds
+            setInterval(() => {
+                displayMembers();
+                displayTodaysCheckIns();  // Refresh today's check-ins
+            }, 5000);
+        };
+
+        // Start QR scan
+        function startQRScan() {
+            const video = document.getElementById('qr-video');
+            qrScanner = new QrScanner(video, result => {
+                checkInOutMember('qr', result.data);
+            });
+            qrScanner.start().catch(error => {
+                console.error('QR Scanner error:', error);
+                alert('Camera access denied or not available. Please allow camera permission.');
+            });
+        }
+
+        // Stop QR scan
+        document.getElementById('stop-qr-btn').addEventListener('click', function() {
+            if (qrScanner) {
+                qrScanner.stop();
+            }
+        });
+    </script>
+</body>
+</html>
